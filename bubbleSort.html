@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Bubble Sort UTS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .box {
+            transition: left 0.6s ease-in-out, background-color 0.3s, transform 0.3s;
+            position: absolute;
+            top: 10px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .container-box {
+            position: relative;
+            height: 80px;
+            width: 380px; /* 5 boxes * 60px + 4 gaps * 20px */
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <div class="max-w-5xl mx-auto w-full p-6 mt-8 bg-white shadow-xl rounded-2xl flex-grow">
+        <h1 class="text-3xl font-extrabold text-center text-blue-600 mb-2">Visualisasi Bubble Sort</h1>
+        <p class="text-center text-gray-500 mb-8">Data dari Soal UTS 4c: {5, 7, 3, 8, 2}</p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
+            <!-- Kolom Kiri: Visualisasi & Info -->
+            <div class="lg:col-span-3 flex flex-col gap-6">
+                <!-- Area Visualisasi Array -->
+                <div class="bg-gray-100 p-8 rounded-xl border-2 border-gray-200 flex justify-center overflow-x-auto h-full items-center">
+                    <div id="array-container" class="container-box">
+                        <!-- Elemen kotak akan dimasukkan ke sini oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Panel Informasi Status -->
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg min-h-[120px] flex flex-col justify-center">
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="loop-status" class="text-sm font-semibold text-blue-700 bg-blue-200 px-3 py-1 rounded-full">Menunggu Dimulai...</span>
+                        <span class="text-sm font-mono text-gray-600">Aksi: <span id="code-status" class="font-bold text-gray-800">-</span></span>
+                    </div>
+                    <p id="info-text" class="text-lg text-gray-700">Tekan tombol <b>Langkah Selanjutnya</b> untuk melihat eksekusi dari baris pertama.</p>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Blok Kode C++ -->
+            <div class="lg:col-span-2 bg-[#1e1e1e] rounded-xl p-5 text-left font-mono text-sm sm:text-base text-gray-300 overflow-x-auto shadow-inner flex flex-col justify-center">
+                <!-- PANEL TRACKER VARIABEL -->
+                <div class="flex flex-wrap gap-4 font-mono text-sm bg-gray-800 text-green-400 p-3 rounded mb-4 border border-gray-700">
+                    <div>n: <span id="var-n" class="text-white font-bold">5</span></div>
+                    <div>i: <span id="var-i" class="text-white font-bold">-</span></div>
+                    <div>j: <span id="var-j" class="text-white font-bold">-</span></div>
+                    <div>temp: <span id="var-temp" class="text-white font-bold">-</span></div>
+                </div>
+
+                <div class="text-xs text-gray-500 mb-2 border-b border-gray-700 pb-1">C++ Bubble Sort</div>
+                <div id="line-func" class="code-line border-l-4 border-transparent pl-2 py-0.5 transition-colors duration-200">void BubbleSort(int data[], int n) {</div>
+                <div id="line-outer" class="code-line border-l-4 border-transparent pl-6 py-0.5 transition-colors duration-200">for (int i = 0; i < n - 1; i++) {</div>
+                <div id="line-inner" class="code-line border-l-4 border-transparent pl-10 py-0.5 transition-colors duration-200">for (int j = 0; j < n - i - 1; j++) {</div>
+                <div id="line-if" class="code-line border-l-4 border-transparent pl-14 py-0.5 transition-colors duration-200">if (data[j] > data[j + 1]) {</div>
+                <div id="line-temp" class="code-line border-l-4 border-transparent pl-18 py-0.5 transition-colors duration-200">int temp = data[j];</div>
+                <div id="line-swap1" class="code-line border-l-4 border-transparent pl-18 py-0.5 transition-colors duration-200">data[j] = data[j + 1];</div>
+                <div id="line-swap2" class="code-line border-l-4 border-transparent pl-18 py-0.5 transition-colors duration-200">data[j + 1] = temp;</div>
+                <div id="line-end-if" class="code-line border-l-4 border-transparent pl-14 py-0.5 transition-colors duration-200">}</div>
+                <div id="line-end-inner" class="code-line border-l-4 border-transparent pl-10 py-0.5 transition-colors duration-200">}</div>
+                <div id="line-end-outer" class="code-line border-l-4 border-transparent pl-6 py-0.5 transition-colors duration-200">}</div>
+                <div id="line-end-func" class="code-line border-l-4 border-transparent pl-2 py-0.5 transition-colors duration-200">}</div>
+            </div>
+        </div>
+
+        <!-- Tombol Kontrol -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button id="btn-step" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition transform hover:scale-105 active:scale-95 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                </svg>
+                Langkah Selanjutnya
+            </button>
+            <button id="btn-auto" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition flex items-center gap-2">
+                Putar Otomatis
+            </button>
+            <button id="btn-reset" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition flex items-center gap-2">
+                Ulangi (Reset)
+            </button>
+        </div>
+
+        <!-- Keterangan Warna -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-center border-t pt-6 text-gray-600">
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-gray-400 rounded"></div> Belum diproses</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-yellow-400 rounded"></div> Sedang Dibandingkan</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-red-500 rounded"></div> Posisi Ditukar</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-green-500 rounded"></div> Posisi Terkunci (Selesai)</div>
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi Awal
+        const originalArray = [5, 7, 3, 8, 2]; // Data Soal UTS 4c
+        const boxWidth = 60;
+        const boxGap = 20;
+        
+        let currentArray = [];
+        let domNodes = [];
+        let animationSteps = [];
+        let currentStepIndex = 0;
+        let isAutoPlaying = false;
+        let autoPlayInterval;
+        let lockedIndices = []; // Tambahan array untuk melacak yang sudah hijau
+
+        const container = document.getElementById('array-container');
+        const infoText = document.getElementById('info-text');
+        const loopStatus = document.getElementById('loop-status');
+        const codeStatus = document.getElementById('code-status');
+        const btnStep = document.getElementById('btn-step');
+        const btnAuto = document.getElementById('btn-auto');
+        const btnReset = document.getElementById('btn-reset');
+
+        // Elemen Tracker Variabel
+        const varI = document.getElementById('var-i');
+        const varJ = document.getElementById('var-j');
+        const varTemp = document.getElementById('var-temp');
+
+        // Fungsi Bantuan Highlight Kode
+        function clearCodeHighlights() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('bg-gray-700', 'border-yellow-500', 'text-yellow-300', 'bg-opacity-50');
+                el.classList.add('border-transparent');
+            });
+            document.querySelectorAll('.ghost-text').forEach(el => el.remove());
+        }
+
+        function highlightCode(id, ghostTextMsg) {
+            clearCodeHighlights();
+            const el = document.getElementById(id);
+            if(el) {
+                el.classList.remove('border-transparent');
+                el.classList.add('bg-gray-700', 'border-yellow-500', 'text-yellow-300', 'bg-opacity-50');
+                
+                // Tambahkan Ghost Text
+                if (ghostTextMsg) {
+                    const span = document.createElement('span');
+                    span.className = 'ghost-text text-green-400 ml-4 italic text-xs sm:text-sm font-semibold tracking-wide';
+                    span.innerText = `// ${ghostTextMsg}`;
+                    el.appendChild(span);
+                }
+            }
+        }
+
+        function updateVars(vars) {
+            if (varI) varI.innerText = vars.i;
+            if (varJ) varJ.innerText = vars.j;
+            if (varTemp) varTemp.innerText = vars.temp;
+        }
+
+        // 1. Fungsi untuk mengatur posisi X pada kotak
+        function getLeftPos(index) {
+            return index * (boxWidth + boxGap);
+        }
+
+        // 2. Fungsi Inisialisasi / Reset
+        function init() {
+            currentArray = [...originalArray];
+            container.innerHTML = '';
+            domNodes = [];
+            animationSteps = [];
+            currentStepIndex = 0;
+            isAutoPlaying = false;
+            lockedIndices = [];
+            clearInterval(autoPlayInterval);
+            
+            btnStep.disabled = false;
+            btnAuto.disabled = false;
+            btnAuto.innerHTML = 'Putar Otomatis';
+            btnStep.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnAuto.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            infoText.innerHTML = "Tekan tombol <b>Langkah Selanjutnya</b> untuk mulai mengeksekusi dari baris pertama.";
+            loopStatus.innerText = "Siap Dimulai";
+            codeStatus.innerText = "-";
+            updateVars({i: '-', j: '-', temp: '-'});
+            clearCodeHighlights();
+
+            // Buat kotak-kotak angka
+            for (let i = 0; i < currentArray.length; i++) {
+                const box = document.createElement('div');
+                box.className = 'box bg-gray-400';
+                box.innerText = currentArray[i];
+                box.style.left = getLeftPos(i) + 'px';
+                container.appendChild(box);
+                domNodes.push(box);
+            }
+
+            // Generate seluruh langkah (virtual run)
+            generateSteps();
+        }
+
+        // 3. Fungsi Virtual untuk Merekam Langkah Bubble Sort
+        function generateSteps() {
+            let tempArray = [...originalArray];
+            let n = tempArray.length;
+
+            function pushStep(type, lineId, vars, info, ghostMsg, extra = {}) {
+                animationSteps.push({ type, lineId, vars, info, ghostMsg, ...extra });
+            }
+
+            pushStep('START', 'line-func', {i:'-', j:'-', temp:'-'}, 'Fungsi dipanggil. Array dan nilai n siap.', 'Mulai fungsi');
+
+            for (let i = 0; i < n - 1; i++) {
+                pushStep('CODE', 'line-outer', {i: i, j: '-', temp: '-'}, `Loop Luar: i diatur menjadi ${i}.`, `i = ${i}`);
+                pushStep('CODE', 'line-outer', {i: i, j: '-', temp: '-'}, `Cek kondisi loop luar: apakah i < 4? (${i} < 4). Benar! Masuk ke dalam.`, `Cek ${i} < 4 (True)`);
+                
+                for (let j = 0; j < n - i - 1; j++) {
+                    pushStep('CODE', 'line-inner', {i, j, temp: '-'}, `Loop Dalam: j diatur menjadi ${j}.`, `j = ${j}`);
+                    pushStep('CODE', 'line-inner', {i, j, temp: '-'}, `Cek kondisi loop dalam: apakah j < ${n-i-1}? (${j} < ${n-i-1}). Benar! Masuk ke blok if.`, `Cek ${j} < ${n-i-1} (True)`);
+                    
+                    pushStep('COMPARE', 'line-if', {i, j, temp: '-'}, `Mengecek apakah data[${j}] (${tempArray[j]}) lebih besar dari data[${j+1}] (${tempArray[j+1]})?`, `Apakah ${tempArray[j]} > ${tempArray[j+1]}?`, {idx1: j, idx2: j+1});
+
+                    if (tempArray[j] > tempArray[j + 1]) {
+                        pushStep('CODE', 'line-temp', {i, j, temp: tempArray[j]}, `Ya, ${tempArray[j]} lebih besar! Simpan ${tempArray[j]} ke variabel sementara (temp).`, `temp = ${tempArray[j]}`, {idx1: j, idx2: j+1});
+                        
+                        pushStep('CODE', 'line-swap1', {i, j, temp: tempArray[j]}, `Timpa data di indeks ${j} dengan angka dari kanannya (${tempArray[j+1]}).`, `data[${j}] = ${tempArray[j+1]}`, {idx1: j, idx2: j+1});
+                        
+                        // Swap di memory virtual
+                        let tempVal = tempArray[j];
+                        tempArray[j] = tempArray[j + 1];
+                        tempArray[j + 1] = tempVal;
+                        
+                        pushStep('SWAP', 'line-swap2', {i, j, temp: tempVal}, `Masukkan angka dari temp (${tempVal}) ke kotak kanan. Posisi berhasil ditukar!`, `data[${j+1}] = ${tempVal}`, {idx1: j, idx2: j+1});
+                    } else {
+                        pushStep('CODE', 'line-if', {i, j, temp: '-'}, `Tidak, ${tempArray[j]} tidak lebih besar. Abaikan pertukaran (lewati blok if).`, `False, tidak ditukar`, {idx1: j, idx2: j+1});
+                    }
+                    
+                    pushStep('CODE', 'line-end-if', {i, j, temp: '-'}, `Akhir dari blok if.`, ``);
+                    pushStep('CODE', 'line-inner', {i, j: j+1, temp: '-'}, `Satu putaran loop dalam selesai. Tambahkan nilai j (j++). j sekarang menjadi ${j+1}.`, `j++ menjadi ${j+1}`);
+                }
+                
+                pushStep('LOCK', 'line-end-inner', {i, j: '-', temp: '-'}, `Loop dalam selesai karena j sudah mentok. Angka terbesar di iterasi ini terkunci di kanan.`, `Loop j selesai`, {lockIdx: n - i - 1});
+                pushStep('CODE', 'line-outer', {i: i+1, j: '-', temp: '-'}, `Satu putaran loop luar selesai. Tambahkan nilai i (i++). i sekarang menjadi ${i+1}.`, `i++ menjadi ${i+1}`);
+            }
+            
+            pushStep('LOCK', 'line-end-outer', {i: '-', j: '-', temp: '-'}, `Loop luar selesai. Sisa elemen paling kiri otomatis sudah pada posisi yang benar (terkunci).`, `Selesai`, {lockIdx: 0});
+            pushStep('DONE', 'line-end-func', {i: '-', j: '-', temp: '-'}, `Pengurutan array selesai! Semua proses telah dieksekusi.`, `Return`);
+        }
+
+        // 4. Fungsi Mengeksekusi Satu Langkah Animasi
+        function playNextStep() {
+            if (currentStepIndex >= animationSteps.length) return;
+
+            const step = animationSteps[currentStepIndex];
+
+            // Reset warna yang sedang aktif (pastikan elemen yang sudah LOCK tetap hijau)
+            domNodes.forEach((node, index) => {
+                if (lockedIndices.includes(index)) {
+                    node.className = 'box bg-green-500';
+                } else {
+                    node.className = 'box bg-gray-400';
+                }
+                node.style.transform = 'scale(1)';
+            });
+
+            // Update Panel Variabel & UI Info
+            updateVars(step.vars);
+            infoText.innerHTML = step.info;
+            highlightCode(step.lineId, step.ghostMsg);
+
+            if (step.type === 'START' || step.type === 'CODE') {
+                codeStatus.innerText = "Eksekusi Baris";
+                
+                // Beri warna kuning soft jika sedang berada di blok elemen tertentu (seperti temp)
+                if (step.idx1 !== undefined && !lockedIndices.includes(step.idx1)) {
+                    domNodes[step.idx1].classList.replace('bg-gray-400', 'bg-yellow-200');
+                    domNodes[step.idx1].classList.add('text-gray-900');
+                }
+                if (step.idx2 !== undefined && !lockedIndices.includes(step.idx2)) {
+                    domNodes[step.idx2].classList.replace('bg-gray-400', 'bg-yellow-200');
+                    domNodes[step.idx2].classList.add('text-gray-900');
+                }
+            } else if (step.type === 'COMPARE') {
+                let n1 = domNodes[step.idx1];
+                let n2 = domNodes[step.idx2];
+                n1.className = 'box bg-yellow-400 text-gray-900';
+                n2.className = 'box bg-yellow-400 text-gray-900';
+                n1.style.transform = 'scale(1.1)';
+                n2.style.transform = 'scale(1.1)';
+                
+                loopStatus.innerText = `Putaran (Pass) ${step.vars.i + 1}`;
+                codeStatus.innerText = `Mengecek Kondisi IF`;
+            
+            } else if (step.type === 'SWAP') {
+                let n1 = domNodes[step.idx1];
+                let n2 = domNodes[step.idx2];
+                
+                n1.className = 'box bg-red-500';
+                n2.className = 'box bg-red-500';
+
+                // Animasi pertukaran posisi kiri-kanan
+                n1.style.left = getLeftPos(step.idx2) + 'px';
+                n2.style.left = getLeftPos(step.idx1) + 'px';
+
+                // Tukar referensi di array DOM nodes
+                let tempNode = domNodes[step.idx1];
+                domNodes[step.idx1] = domNodes[step.idx2];
+                domNodes[step.idx2] = tempNode;
+
+                codeStatus.innerText = `Eksekusi Swap (Tukar)`;
+            
+            } else if (step.type === 'LOCK') {
+                lockedIndices.push(step.lockIdx);
+                domNodes[step.lockIdx].className = 'box bg-green-500';
+                codeStatus.innerText = `Kunci Posisi`;
+            
+            } else if (step.type === 'DONE') {
+                loopStatus.innerText = "Selesai!";
+                codeStatus.innerText = "Berhasil";
+                btnStep.disabled = true;
+                btnStep.classList.add('opacity-50', 'cursor-not-allowed');
+                clearCodeHighlights();
+                stopAutoPlay();
+            }
+
+            currentStepIndex++;
+        }
+
+        // 5. Logika Putar Otomatis
+        function toggleAutoPlay() {
+            if (isAutoPlaying) {
+                stopAutoPlay();
+            } else {
+                if (currentStepIndex >= animationSteps.length) init(); // Ulang dari awal jika sudah selesai
+                isAutoPlaying = true;
+                btnAuto.innerHTML = 'Hentikan (Pause)';
+                btnAuto.classList.replace('bg-green-500', 'bg-orange-500');
+                btnAuto.classList.replace('hover:bg-green-600', 'hover:bg-orange-600');
+                btnStep.disabled = true;
+                btnStep.classList.add('opacity-50');
+                
+                autoPlayInterval = setInterval(() => {
+                    playNextStep();
+                    if (currentStepIndex >= animationSteps.length) stopAutoPlay();
+                }, 2000); // Diperlambat menjadi 2 detik per langkah agar mudah dibaca
+            }
+        }
+
+        function stopAutoPlay() {
+            isAutoPlaying = false;
+            clearInterval(autoPlayInterval);
+            btnAuto.innerHTML = 'Putar Otomatis';
+            btnAuto.classList.replace('bg-orange-500', 'bg-green-500');
+            btnAuto.classList.replace('hover:bg-orange-600', 'hover:bg-green-600');
+            if (currentStepIndex < animationSteps.length) {
+                btnStep.disabled = false;
+                btnStep.classList.remove('opacity-50');
+            }
+        }
+
+        // Event Listeners
+        btnStep.addEventListener('click', () => {
+            stopAutoPlay();
+            playNextStep();
+        });
+        btnAuto.addEventListener('click', toggleAutoPlay);
+        btnReset.addEventListener('click', init);
+
+        // Jalankan saat pertama kali dibuka
+        init();
+    </script>
+</body>
+</html>
