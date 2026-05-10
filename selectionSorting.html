@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Selection Sort</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .box {
+            transition: left 0.6s ease-in-out, background-color 0.3s, transform 0.3s;
+            position: absolute;
+            top: 10px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .container-box {
+            position: relative;
+            height: 80px;
+            width: 380px; /* 5 boxes * 60px + 4 gaps * 20px */
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <div class="max-w-6xl mx-auto w-full p-6 mt-8 bg-white shadow-xl rounded-2xl flex-grow">
+        <h1 class="text-3xl font-extrabold text-center text-purple-600 mb-2">Visualisasi Selection Sort</h1>
+        <p class="text-center text-gray-500 mb-8">Data: {5, 7, 3, 8, 2}</p>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 mb-6">
+            <!-- Kolom Kiri: Visualisasi & Info -->
+            <div class="xl:col-span-3 flex flex-col gap-6">
+                <!-- Area Visualisasi Array -->
+                <div class="bg-gray-100 p-8 rounded-xl border-2 border-gray-200 flex justify-center overflow-x-auto h-full items-center">
+                    <div id="array-container" class="container-box">
+                        <!-- Elemen kotak akan dimasukkan ke sini oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Panel Informasi Status -->
+                <div class="bg-purple-50 border-l-4 border-purple-500 p-4 rounded-r-lg min-h-[120px] flex flex-col justify-center">
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="loop-status" class="text-sm font-semibold text-purple-700 bg-purple-200 px-3 py-1 rounded-full">Menunggu Dimulai...</span>
+                        <span class="text-sm font-mono text-gray-600">Aksi: <span id="code-status" class="font-bold text-gray-800">-</span></span>
+                    </div>
+                    <p id="info-text" class="text-lg text-gray-700">Tekan tombol <b>Langkah Selanjutnya</b> untuk melihat eksekusi baris pertama.</p>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Blok Kode C++ -->
+            <div class="xl:col-span-2 bg-[#1e1e1e] rounded-xl p-5 text-left font-mono text-sm sm:text-base text-gray-300 overflow-x-auto shadow-inner flex flex-col justify-center">
+                <!-- PANEL TRACKER VARIABEL -->
+                <div class="flex flex-wrap gap-4 font-mono text-xs sm:text-sm bg-gray-800 text-green-400 p-3 rounded mb-4 border border-gray-700">
+                    <div>n: <span id="var-n" class="text-white font-bold">5</span></div>
+                    <div>i: <span id="var-i" class="text-white font-bold">-</span></div>
+                    <div>j: <span id="var-j" class="text-white font-bold">-</span></div>
+                    <div>min_idx: <span id="var-min" class="text-white font-bold bg-blue-600 px-1 rounded">-</span></div>
+                    <div>temp: <span id="var-temp" class="text-white font-bold">-</span></div>
+                </div>
+
+                <div class="text-xs text-gray-500 mb-2 border-b border-gray-700 pb-1">C++ Selection Sort</div>
+                <div id="line-func" class="code-line border-l-4 border-transparent pl-2 py-0.5">void SelectionSort(int data[], int n) {</div>
+                <div id="line-outer" class="code-line border-l-4 border-transparent pl-6 py-0.5">for (int i = 0; i < n - 1; i++) {</div>
+                <div id="line-min" class="code-line border-l-4 border-transparent pl-10 py-0.5">int min_idx = i;</div>
+                <div id="line-inner" class="code-line border-l-4 border-transparent pl-10 py-0.5">for (int j = i + 1; j < n; j++) {</div>
+                <div id="line-if" class="code-line border-l-4 border-transparent pl-14 py-0.5">if (data[j] < data[min_idx]) {</div>
+                <div id="line-update-min" class="code-line border-l-4 border-transparent pl-18 py-0.5">min_idx = j;</div>
+                <div id="line-end-if" class="code-line border-l-4 border-transparent pl-14 py-0.5">}</div>
+                <div id="line-end-inner" class="code-line border-l-4 border-transparent pl-10 py-0.5">}</div>
+                <div id="line-temp" class="code-line border-l-4 border-transparent pl-10 py-0.5">int temp = data[i];</div>
+                <div id="line-swap1" class="code-line border-l-4 border-transparent pl-10 py-0.5">data[i] = data[min_idx];</div>
+                <div id="line-swap2" class="code-line border-l-4 border-transparent pl-10 py-0.5">data[min_idx] = temp;</div>
+                <div id="line-end-outer" class="code-line border-l-4 border-transparent pl-6 py-0.5">}</div>
+                <div id="line-end-func" class="code-line border-l-4 border-transparent pl-2 py-0.5">}</div>
+            </div>
+        </div>
+
+        <!-- Tombol Kontrol -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button id="btn-step" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition transform hover:scale-105 active:scale-95 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                </svg>
+                Langkah Selanjutnya
+            </button>
+            <button id="btn-auto" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition flex items-center gap-2">
+                Putar Otomatis
+            </button>
+            <button id="btn-reset" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition flex items-center gap-2">
+                Ulangi (Reset)
+            </button>
+        </div>
+
+        <!-- Keterangan Warna -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 text-sm text-center border-t pt-6 text-gray-600">
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-gray-400 rounded"></div> Belum diproses</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-blue-500 rounded"></div> Kandidat Terkecil (min_idx)</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-yellow-400 rounded"></div> Sedang Dicek (j)</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-red-500 rounded"></div> Ditukar (Swap)</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-green-500 rounded"></div> Posisi Terkunci</div>
+        </div>
+    </div>
+
+    <script>
+        const originalArray = [5, 7, 3, 8, 2]; 
+        const boxWidth = 60;
+        const boxGap = 20;
+        
+        let currentArray = [];
+        let domNodes = [];
+        let animationSteps = [];
+        let currentStepIndex = 0;
+        let isAutoPlaying = false;
+        let autoPlayInterval;
+        let lockedIndices = []; 
+
+        const container = document.getElementById('array-container');
+        const infoText = document.getElementById('info-text');
+        const loopStatus = document.getElementById('loop-status');
+        const codeStatus = document.getElementById('code-status');
+        const btnStep = document.getElementById('btn-step');
+        const btnAuto = document.getElementById('btn-auto');
+        const btnReset = document.getElementById('btn-reset');
+
+        const varI = document.getElementById('var-i');
+        const varJ = document.getElementById('var-j');
+        const varMin = document.getElementById('var-min');
+        const varTemp = document.getElementById('var-temp');
+
+        function clearCodeHighlights() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('bg-gray-700', 'border-yellow-500', 'text-yellow-300', 'bg-opacity-50');
+                el.classList.add('border-transparent');
+            });
+            document.querySelectorAll('.ghost-text').forEach(el => el.remove());
+        }
+
+        function highlightCode(id, ghostTextMsg) {
+            clearCodeHighlights();
+            const el = document.getElementById(id);
+            if(el) {
+                el.classList.remove('border-transparent');
+                el.classList.add('bg-gray-700', 'border-yellow-500', 'text-yellow-300', 'bg-opacity-50');
+                if (ghostTextMsg) {
+                    const span = document.createElement('span');
+                    span.className = 'ghost-text text-green-400 ml-4 italic text-xs sm:text-sm font-semibold tracking-wide';
+                    span.innerText = `// ${ghostTextMsg}`;
+                    el.appendChild(span);
+                }
+            }
+        }
+
+        function updateVars(vars) {
+            if (varI) varI.innerText = vars.i;
+            if (varJ) varJ.innerText = vars.j;
+            if (varMin) varMin.innerText = vars.min_idx;
+            if (varTemp) varTemp.innerText = vars.temp;
+        }
+
+        function getLeftPos(index) {
+            return index * (boxWidth + boxGap);
+        }
+
+        function init() {
+            currentArray = [...originalArray];
+            container.innerHTML = '';
+            domNodes = [];
+            animationSteps = [];
+            currentStepIndex = 0;
+            isAutoPlaying = false;
+            lockedIndices = [];
+            clearInterval(autoPlayInterval);
+            
+            btnStep.disabled = false;
+            btnAuto.disabled = false;
+            btnAuto.innerHTML = 'Putar Otomatis';
+            btnStep.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnAuto.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            infoText.innerHTML = "Tekan tombol <b>Langkah Selanjutnya</b> untuk mulai mengeksekusi baris pertama.";
+            loopStatus.innerText = "Siap Dimulai";
+            codeStatus.innerText = "-";
+            updateVars({i: '-', j: '-', min_idx: '-', temp: '-'});
+            clearCodeHighlights();
+
+            for (let i = 0; i < currentArray.length; i++) {
+                const box = document.createElement('div');
+                box.className = 'box bg-gray-400';
+                box.innerText = currentArray[i];
+                box.style.left = getLeftPos(i) + 'px';
+                container.appendChild(box);
+                domNodes.push(box);
+            }
+
+            generateSteps();
+        }
+
+        function generateSteps() {
+            let tempArray = [...originalArray];
+            let n = tempArray.length;
+
+            function pushStep(type, lineId, vars, info, ghostMsg, extra = {}) {
+                animationSteps.push({ type, lineId, vars, info, ghostMsg, ...extra });
+            }
+
+            pushStep('START', 'line-func', {i:'-', j:'-', min_idx:'-', temp:'-'}, 'Fungsi dipanggil. Array siap.', 'Mulai fungsi');
+
+            // Loop Luar
+            for (let i = 0; i < n - 1; i++) {
+                pushStep('CODE', 'line-outer', {i, j:'-', min_idx:'-', temp:'-'}, `Loop Luar: Kita akan menaruh angka terkecil di indeks ${i}.`, `i = ${i}`);
+                
+                let min_idx = i;
+                pushStep('SET_MIN', 'line-min', {i, j:'-', min_idx, temp:'-'}, `Anggap dulu angka di kotak ke-${i} (${tempArray[i]}) adalah yang terkecil. Tandai dengan warna Biru.`, `min_idx = ${i}`, {minIdx: min_idx});
+                
+                // Loop Dalam
+                for (let j = i + 1; j < n; j++) {
+                    pushStep('CODE', 'line-inner', {i, j, min_idx, temp:'-'}, `Loop Dalam: j mulai dari ${i+1}. Mari kita cari apakah ada angka yang LEBIH KECIL dari ${tempArray[min_idx]}.`, `j = ${j}`);
+                    
+                    pushStep('COMPARE', 'line-if', {i, j, min_idx, temp:'-'}, `Apakah data[j] (${tempArray[j]}) < kandidat terkecil saat ini (${tempArray[min_idx]})?`, `Cek ${tempArray[j]} < ${tempArray[min_idx]}`, {currJ: j, currMin: min_idx});
+
+                    if (tempArray[j] < tempArray[min_idx]) {
+                        min_idx = j;
+                        pushStep('NEW_MIN', 'line-update-min', {i, j, min_idx, temp:'-'}, `YA! Ditemukan yang lebih kecil. Pindahkan label Kandidat Terkecil (min_idx) ke indeks ${j}.`, `min_idx baru = ${j}`, {currJ: j, currMin: min_idx});
+                    } else {
+                        pushStep('CODE', 'line-if', {i, j, min_idx, temp:'-'}, `Tidak. Lanjut ke angka berikutnya.`, `False`);
+                    }
+                    pushStep('CODE', 'line-end-if', {i, j, min_idx, temp:'-'}, `Akhir blok if.`, ``);
+                }
+                
+                pushStep('CODE', 'line-end-inner', {i, j:'-', min_idx, temp:'-'}, `Pencarian selesai. Angka terkecil di sisa array adalah ${tempArray[min_idx]} di indeks ${min_idx}.`, `Selesai cari`);
+                
+                // Proses Swap
+                pushStep('CODE', 'line-temp', {i, j:'-', min_idx, temp: tempArray[i]}, `Simpan nilai awal data[${i}] ke variabel temp.`, `temp = ${tempArray[i]}`);
+                pushStep('SWAP_PREP', 'line-swap1', {i, j:'-', min_idx, temp: tempArray[i]}, `Pindahkan angka terkecil (${tempArray[min_idx]}) ke posisi ke-${i}.`, `Tukar kiri`, {idx1: i, idx2: min_idx});
+                
+                let tempVal = tempArray[i];
+                tempArray[i] = tempArray[min_idx];
+                tempArray[min_idx] = tempVal;
+                
+                pushStep('SWAP', 'line-swap2', {i, j:'-', min_idx, temp: tempVal}, `Kembalikan nilai temp (${tempVal}) ke posisi lama min_idx. Tukar selesai!`, `Tukar kanan`, {idx1: i, idx2: min_idx});
+                
+                pushStep('LOCK', 'line-end-outer', {i, j:'-', min_idx:'-', temp:'-'}, `Posisi ke-${i} selesai! Angka terkecil sudah Terkunci (Hijau) di sebelah kiri.`, `Terkunci`, {lockIdx: i});
+            }
+            
+            pushStep('LOCK', 'line-end-outer', {i:'-', j:'-', min_idx:'-', temp:'-'}, `Sisa 1 elemen terakhir otomatis sudah berada di posisinya. Terkunci!`, `Terkunci`, {lockIdx: n - 1});
+            pushStep('DONE', 'line-end-func', {i:'-', j:'-', min_idx:'-', temp:'-'}, `Pengurutan Selection Sort selesai!`, `Return`);
+        }
+
+        function playNextStep() {
+            if (currentStepIndex >= animationSteps.length) return;
+
+            const step = animationSteps[currentStepIndex];
+
+            // Reset warna (pertahankan yang hijau/Terkunci)
+            domNodes.forEach((node, index) => {
+                if (lockedIndices.includes(index)) {
+                    node.className = 'box bg-green-500';
+                } else {
+                    node.className = 'box bg-gray-400';
+                }
+                node.style.transform = 'scale(1)';
+            });
+
+            updateVars(step.vars);
+            infoText.innerHTML = step.info;
+            highlightCode(step.lineId, step.ghostMsg);
+
+            if (step.type === 'START' || step.type === 'CODE') {
+                codeStatus.innerText = "Eksekusi Baris";
+            
+            } else if (step.type === 'SET_MIN') {
+                domNodes[step.minIdx].className = 'box bg-blue-500';
+                codeStatus.innerText = "Set Kandidat Terkecil";
+                loopStatus.innerText = `Putaran ke-${step.vars.i + 1}`;
+
+            } else if (step.type === 'COMPARE') {
+                domNodes[step.currMin].className = 'box bg-blue-500';
+                domNodes[step.currJ].className = 'box bg-yellow-400 text-gray-900';
+                domNodes[step.currJ].style.transform = 'scale(1.1)';
+                codeStatus.innerText = `Bandingkan`;
+            
+            } else if (step.type === 'NEW_MIN') {
+                domNodes[step.currMin].className = 'box bg-blue-500';
+                domNodes[step.currMin].style.transform = 'scale(1.1)';
+                codeStatus.innerText = `Update Kandidat`;
+            
+            } else if (step.type === 'SWAP_PREP' || step.type === 'SWAP') {
+                let n1 = domNodes[step.idx1];
+                let n2 = domNodes[step.idx2];
+                n1.className = 'box bg-red-500';
+                n2.className = 'box bg-red-500';
+
+                if (step.type === 'SWAP') {
+                    // Eksekusi pergerakan animasi
+                    n1.style.left = getLeftPos(step.idx2) + 'px';
+                    n2.style.left = getLeftPos(step.idx1) + 'px';
+
+                    // Tukar referensi di DOM Nodes array
+                    let tempNode = domNodes[step.idx1];
+                    domNodes[step.idx1] = domNodes[step.idx2];
+                    domNodes[step.idx2] = tempNode;
+                }
+                codeStatus.innerText = `Tukar (Swap)`;
+            
+            } else if (step.type === 'LOCK') {
+                lockedIndices.push(step.lockIdx);
+                domNodes[step.lockIdx].className = 'box bg-green-500';
+                codeStatus.innerText = `Kunci Posisi`;
+            
+            } else if (step.type === 'DONE') {
+                loopStatus.innerText = "Selesai!";
+                codeStatus.innerText = "Berhasil";
+                btnStep.disabled = true;
+                btnStep.classList.add('opacity-50', 'cursor-not-allowed');
+                clearCodeHighlights();
+                stopAutoPlay();
+            }
+
+            currentStepIndex++;
+        }
+
+        function toggleAutoPlay() {
+            if (isAutoPlaying) {
+                stopAutoPlay();
+            } else {
+                if (currentStepIndex >= animationSteps.length) init(); 
+                isAutoPlaying = true;
+                btnAuto.innerHTML = 'Hentikan (Pause)';
+                btnAuto.classList.replace('bg-green-500', 'bg-orange-500');
+                btnAuto.classList.replace('hover:bg-green-600', 'hover:bg-orange-600');
+                btnStep.disabled = true;
+                btnStep.classList.add('opacity-50');
+                
+                autoPlayInterval = setInterval(() => {
+                    playNextStep();
+                    if (currentStepIndex >= animationSteps.length) stopAutoPlay();
+                }, 2000); 
+            }
+        }
+
+        function stopAutoPlay() {
+            isAutoPlaying = false;
+            clearInterval(autoPlayInterval);
+            btnAuto.innerHTML = 'Putar Otomatis';
+            btnAuto.classList.replace('bg-orange-500', 'bg-green-500');
+            btnAuto.classList.replace('hover:bg-orange-600', 'hover:bg-green-600');
+            if (currentStepIndex < animationSteps.length) {
+                btnStep.disabled = false;
+                btnStep.classList.remove('opacity-50');
+            }
+        }
+
+        btnStep.addEventListener('click', () => {
+            stopAutoPlay();
+            playNextStep();
+        });
+        btnAuto.addEventListener('click', toggleAutoPlay);
+        btnReset.addEventListener('click', init);
+
+        init();
+    </script>
+</body>
+</html>
