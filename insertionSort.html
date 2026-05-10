@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Insertion Sort</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .box {
+            transition: left 0.5s ease-in-out, top 0.5s ease-in-out, background-color 0.3s, transform 0.3s;
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 0.5rem;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            z-index: 10;
+        }
+        .container-box {
+            position: relative;
+            height: 140px; /* Dipertinggi agar ada ruang untuk kartu "terangkat" */
+            width: 380px; 
+            margin: 0 auto;
+            margin-top: 50px;
+        }
+        /* Posisi Y normal */
+        .pos-normal { top: 60px; }
+        /* Posisi Y terangkat (Key) */
+        .pos-lifted { top: 0px; z-index: 20; transform: scale(1.1); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <div class="max-w-6xl mx-auto w-full p-6 mt-8 bg-white shadow-xl rounded-2xl flex-grow">
+        <h1 class="text-3xl font-extrabold text-center text-teal-600 mb-2">Visualisasi Insertion Sort</h1>
+        <p class="text-center text-gray-500 mb-8">Data: {5, 7, 3, 8, 2}</p>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 mb-6">
+            <!-- Kolom Kiri: Visualisasi & Info -->
+            <div class="xl:col-span-3 flex flex-col gap-6">
+                <!-- Area Visualisasi Array -->
+                <div class="bg-gray-100 p-8 rounded-xl border-2 border-gray-200 flex justify-center overflow-x-auto h-full items-center relative">
+                    <div id="array-container" class="container-box">
+                        <!-- Elemen kotak dimasukkan ke sini -->
+                    </div>
+                </div>
+
+                <!-- Panel Informasi Status -->
+                <div class="bg-teal-50 border-l-4 border-teal-500 p-4 rounded-r-lg min-h-[120px] flex flex-col justify-center">
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="loop-status" class="text-sm font-semibold text-teal-700 bg-teal-200 px-3 py-1 rounded-full">Menunggu Dimulai...</span>
+                        <span class="text-sm font-mono text-gray-600">Aksi: <span id="code-status" class="font-bold text-gray-800">-</span></span>
+                    </div>
+                    <p id="info-text" class="text-lg text-gray-700">Tekan tombol <b>Langkah Selanjutnya</b> untuk memulai eksekusi baris pertama.</p>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Blok Kode C++ -->
+            <div class="xl:col-span-2 bg-[#1e1e1e] rounded-xl p-5 text-left font-mono text-sm sm:text-base text-gray-300 overflow-x-auto shadow-inner flex flex-col justify-center">
+                <!-- PANEL TRACKER VARIABEL -->
+                <div class="flex flex-wrap gap-4 font-mono text-xs sm:text-sm bg-gray-800 text-green-400 p-3 rounded mb-4 border border-gray-700">
+                    <div>n: <span id="var-n" class="text-white font-bold">5</span></div>
+                    <div>i: <span id="var-i" class="text-white font-bold">-</span></div>
+                    <div>key: <span id="var-key" class="text-white font-bold bg-pink-600 px-1 rounded">-</span></div>
+                    <div>j: <span id="var-j" class="text-white font-bold">-</span></div>
+                </div>
+
+                <div class="text-xs text-gray-500 mb-2 border-b border-gray-700 pb-1">C++ Insertion Sort</div>
+                <div id="line-func" class="code-line border-l-4 border-transparent pl-2 py-0.5">void InsertionSort(int data[], int n) {</div>
+                <div id="line-outer" class="code-line border-l-4 border-transparent pl-6 py-0.5">for (int i = 1; i < n; i++) {</div>
+                <div id="line-key" class="code-line border-l-4 border-transparent pl-10 py-0.5">int key = data[i];</div>
+                <div id="line-j" class="code-line border-l-4 border-transparent pl-10 py-0.5">int j = i - 1;</div>
+                <div id="line-while" class="code-line border-l-4 border-transparent pl-10 py-0.5">while (j >= 0 && data[j] > key) {</div>
+                <div id="line-shift" class="code-line border-l-4 border-transparent pl-14 py-0.5">data[j + 1] = data[j];</div>
+                <div id="line-j-dec" class="code-line border-l-4 border-transparent pl-14 py-0.5">j--;</div>
+                <div id="line-end-while" class="code-line border-l-4 border-transparent pl-10 py-0.5">}</div>
+                <div id="line-insert" class="code-line border-l-4 border-transparent pl-10 py-0.5">data[j + 1] = key;</div>
+                <div id="line-end-outer" class="code-line border-l-4 border-transparent pl-6 py-0.5">}</div>
+                <div id="line-end-func" class="code-line border-l-4 border-transparent pl-2 py-0.5">}</div>
+            </div>
+        </div>
+
+        <!-- Tombol Kontrol -->
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button id="btn-step" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition transform hover:scale-105 active:scale-95 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                </svg>
+                Langkah Selanjutnya
+            </button>
+            <button id="btn-auto" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition flex items-center gap-2">
+                Putar Otomatis
+            </button>
+            <button id="btn-reset" class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition flex items-center gap-2">
+                Ulangi (Reset)
+            </button>
+        </div>
+
+        <!-- Keterangan Warna -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 text-sm text-center border-t pt-6 text-gray-600">
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-gray-400 rounded"></div> Belum diproses</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-green-500 rounded"></div> Area Terurut (Kiri)</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-pink-500 rounded"></div> Key (Kartu Diangkat)</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-yellow-400 rounded"></div> Sedang Dibandingkan</div>
+            <div class="flex items-center justify-center gap-2"><div class="w-4 h-4 bg-orange-500 rounded"></div> Digeser ke Kanan</div>
+        </div>
+    </div>
+
+    <script>
+        const originalArray = [5, 7, 3, 8, 2]; 
+        const boxWidth = 60;
+        const boxGap = 20;
+        
+        let currentArray = [];
+        let domNodes = [];
+        let animationSteps = [];
+        let currentStepIndex = 0;
+        let isAutoPlaying = false;
+        let autoPlayInterval;
+        let sortedArea = [0]; // Indeks 0 selalu dianggap terurut di awal
+
+        const container = document.getElementById('array-container');
+        const infoText = document.getElementById('info-text');
+        const loopStatus = document.getElementById('loop-status');
+        const codeStatus = document.getElementById('code-status');
+        const btnStep = document.getElementById('btn-step');
+        const btnAuto = document.getElementById('btn-auto');
+        const btnReset = document.getElementById('btn-reset');
+
+        const varI = document.getElementById('var-i');
+        const varJ = document.getElementById('var-j');
+        const varKey = document.getElementById('var-key');
+
+        function clearCodeHighlights() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('bg-gray-700', 'border-yellow-500', 'text-yellow-300', 'bg-opacity-50');
+                el.classList.add('border-transparent');
+            });
+            document.querySelectorAll('.ghost-text').forEach(el => el.remove());
+        }
+
+        function highlightCode(id, ghostTextMsg) {
+            clearCodeHighlights();
+            const el = document.getElementById(id);
+            if(el) {
+                el.classList.remove('border-transparent');
+                el.classList.add('bg-gray-700', 'border-yellow-500', 'text-yellow-300', 'bg-opacity-50');
+                if (ghostTextMsg) {
+                    const span = document.createElement('span');
+                    span.className = 'ghost-text text-green-400 ml-4 italic text-xs sm:text-sm font-semibold tracking-wide';
+                    span.innerText = `// ${ghostTextMsg}`;
+                    el.appendChild(span);
+                }
+            }
+        }
+
+        function updateVars(vars) {
+            if (varI) varI.innerText = vars.i;
+            if (varJ) varJ.innerText = vars.j;
+            if (varKey) varKey.innerText = vars.key;
+        }
+
+        function getLeftPos(index) {
+            return index * (boxWidth + boxGap);
+        }
+
+        function init() {
+            currentArray = [...originalArray];
+            container.innerHTML = '';
+            domNodes = [];
+            animationSteps = [];
+            currentStepIndex = 0;
+            isAutoPlaying = false;
+            sortedArea = [0]; // Area hijau awal
+            clearInterval(autoPlayInterval);
+            
+            btnStep.disabled = false;
+            btnAuto.disabled = false;
+            btnAuto.innerHTML = 'Putar Otomatis';
+            btnStep.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnAuto.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            infoText.innerHTML = "Tekan tombol <b>Langkah Selanjutnya</b> untuk mulai.";
+            loopStatus.innerText = "Siap Dimulai";
+            codeStatus.innerText = "-";
+            updateVars({i: '-', j: '-', key: '-'});
+            clearCodeHighlights();
+
+            for (let i = 0; i < currentArray.length; i++) {
+                const box = document.createElement('div');
+                // Elemen ke-0 otomatis hijau di awal
+                box.className = `box pos-normal ${i === 0 ? 'bg-green-500' : 'bg-gray-400'}`;
+                box.innerText = currentArray[i];
+                box.style.left = getLeftPos(i) + 'px';
+                container.appendChild(box);
+                domNodes.push(box); // Menyimpan referensi DOM sesuai indeks awal
+            }
+
+            generateSteps();
+        }
+
+        function generateSteps() {
+            let tempArray = [...originalArray];
+            let n = tempArray.length;
+
+            function pushStep(type, lineId, vars, info, ghostMsg, extra = {}) {
+                animationSteps.push({ type, lineId, vars, info, ghostMsg, ...extra });
+            }
+
+            pushStep('START', 'line-func', {i:'-', j:'-', key:'-'}, 'Mulai Insertion Sort. Anggap kartu pertama (kiri) sudah terurut.', 'Mulai fungsi');
+
+            // Loop Luar (mulai dari 1)
+            for (let i = 1; i < n; i++) {
+                pushStep('CODE', 'line-outer', {i, j:'-', key:'-'}, `Loop Luar: Kita ambil angka di indeks ${i} untuk disisipkan.`, `i = ${i}`);
+                
+                let key = tempArray[i];
+                pushStep('EXTRACT_KEY', 'line-key', {i, j:'-', key}, `Pegang (Angkat) angka ${key} sebagai "Key". Kita akan mencari tempat untuk menyisipkannya.`, `key = ${key}`, {currI: i, keyVal: key});
+                
+                let j = i - 1;
+                pushStep('CODE', 'line-j', {i, j, key}, `Atur indeks pembanding (j) mulai dari tepat di sebelah kiri key, yaitu indeks ${j}.`, `j = ${j}`);
+                
+                // Loop Dalam (While)
+                while (true) {
+                    pushStep('WHILE_CHECK', 'line-while', {i, j, key}, `Cek Kondisi: Apakah j >= 0? DAN apakah data[${j}] (${j >= 0 ? tempArray[j] : '-'}) > key (${key})?`, `Cek ${j}>=0 && ${j >= 0 ? tempArray[j] : '-'} > ${key}`, {currJ: j});
+                    
+                    if (j >= 0 && tempArray[j] > key) {
+                        pushStep('SHIFT', 'line-shift', {i, j, key}, `Ya! Angka ${tempArray[j]} lebih besar. Geser ${tempArray[j]} satu langkah ke kanan untuk memberi ruang.`, `data[${j+1}] = ${tempArray[j]}`, {currJ: j});
+                        
+                        tempArray[j + 1] = tempArray[j]; // Geser memori
+                        
+                        j--;
+                        pushStep('CODE', 'line-j-dec', {i, j, key}, `Kurangi nilai j (j--) untuk mengecek angka di sebelah kirinya lagi.`, `j = ${j}`);
+                    } else {
+                        let reason = j < 0 ? "Tidak, j sudah melewati batas array." : `Tidak, ${tempArray[j]} tidak lebih besar dari ${key}.`;
+                        pushStep('CODE', 'line-while', {i, j, key}, `${reason} Hentikan pergeseran! Ruang kosong sudah ditemukan.`, `False, berhenti`);
+                        break;
+                    }
+                }
+                
+                pushStep('CODE', 'line-end-while', {i, j, key}, `Keluar dari loop while.`, `Keluar while`);
+                
+                // Insert Key
+                tempArray[j + 1] = key;
+                pushStep('INSERT_KEY', 'line-insert', {i, j, key}, `Sisipkan (Turunkan) "Key" (${key}) ke ruang kosong di indeks ${j + 1}.`, `data[${j+1}] = ${key}`, {insertIdx: j + 1});
+                pushStep('CODE', 'line-end-outer', {i, j, key}, `Kartu ${key} berhasil disisipkan. Area hijau (terurut) bertambah luas.`, `Selesai 1 siklus`);
+            }
+            
+            pushStep('DONE', 'line-end-func', {i:'-', j:'-', key:'-'}, `Pengurutan Insertion Sort selesai! Semua kartu telah tersusun rapi di tangan.`, `Return`);
+        }
+
+        function playNextStep() {
+            if (currentStepIndex >= animationSteps.length) return;
+
+            const step = animationSteps[currentStepIndex];
+
+            // Update Panel Variabel & Info
+            updateVars(step.vars);
+            infoText.innerHTML = step.info;
+            highlightCode(step.lineId, step.ghostMsg);
+
+            // Mereset warna kuning/oranye sementara, tapi JANGAN mereset DOM Array referensi
+            // karena elemen fisiknya benar-benar bertukar indeks (di HTML) setelah insert.
+            let activeBoxes = document.querySelectorAll('.box');
+            activeBoxes.forEach(box => {
+                // Jika dia bukan key yang sedang terbang, dan bukan di area hijau
+                if (!box.classList.contains('pos-lifted')) {
+                    // Cari tahu posisi indeks logis saat ini berdasarkan left
+                    let currentPosLeft = parseInt(box.style.left, 10);
+                    let logicalIndex = currentPosLeft / (boxWidth + boxGap);
+                    
+                    if (logicalIndex <= step.vars.i && step.type !== 'START' && step.type !== 'DONE') {
+                         box.className = 'box pos-normal bg-green-500'; // Set hijau untuk area terurut
+                    } else {
+                         box.className = 'box pos-normal bg-gray-400';
+                    }
+                }
+            });
+
+            if (step.type === 'START' || step.type === 'CODE') {
+                codeStatus.innerText = "Eksekusi Baris";
+            
+            } else if (step.type === 'EXTRACT_KEY') {
+                loopStatus.innerText = `Putaran ke-${step.vars.i}`;
+                codeStatus.innerText = "Angkat Key";
+                
+                // Cari elemen mana yang sedang duduk di posisi currI
+                let targetLeft = getLeftPos(step.currI) + 'px';
+                let keyBox = Array.from(activeBoxes).find(b => b.style.left === targetLeft && !b.classList.contains('pos-lifted'));
+                
+                if (keyBox) {
+                    keyBox.className = 'box pos-lifted bg-pink-500';
+                    // Kita akan mengubah posisi horizontalnya nanti saat di-insert,
+                    // saat ini biarkan dia terbang di posisinya.
+                }
+
+            } else if (step.type === 'WHILE_CHECK') {
+                codeStatus.innerText = `Cek Kondisi While`;
+                if (step.currJ >= 0) {
+                    let targetLeft = getLeftPos(step.currJ) + 'px';
+                    let jBox = Array.from(activeBoxes).find(b => b.style.left === targetLeft && !b.classList.contains('pos-lifted'));
+                    if (jBox) {
+                        jBox.classList.replace('bg-green-500', 'bg-yellow-400');
+                        jBox.classList.replace('bg-gray-400', 'bg-yellow-400');
+                        jBox.classList.add('text-gray-900');
+                    }
+                }
+
+            } else if (step.type === 'SHIFT') {
+                codeStatus.innerText = `Geser Kanan`;
+                let targetLeft = getLeftPos(step.currJ) + 'px';
+                let jBox = Array.from(activeBoxes).find(b => b.style.left === targetLeft && !b.classList.contains('pos-lifted'));
+                if (jBox) {
+                    jBox.className = 'box pos-normal bg-orange-500';
+                    jBox.style.left = getLeftPos(step.currJ + 1) + 'px'; // Gerak Fisik ke kanan
+                }
+
+            } else if (step.type === 'INSERT_KEY') {
+                codeStatus.innerText = `Sisipkan Key`;
+                let keyBox = document.querySelector('.pos-lifted');
+                if (keyBox) {
+                    // Pindahkan horizontal ke posisi kosong
+                    keyBox.style.left = getLeftPos(step.insertIdx) + 'px';
+                    // Turunkan
+                    setTimeout(() => {
+                        keyBox.className = 'box pos-normal bg-green-500';
+                    }, 100); // Sedikit delay agar terlihat geser dulu baru turun
+                }
+
+            } else if (step.type === 'DONE') {
+                loopStatus.innerText = "Selesai!";
+                codeStatus.innerText = "Berhasil";
+                btnStep.disabled = true;
+                btnStep.classList.add('opacity-50', 'cursor-not-allowed');
+                clearCodeHighlights();
+                
+                // Semuanya jadi hijau
+                document.querySelectorAll('.box').forEach(b => {
+                    b.className = 'box pos-normal bg-green-500';
+                });
+                
+                stopAutoPlay();
+            }
+
+            currentStepIndex++;
+        }
+
+        function toggleAutoPlay() {
+            if (isAutoPlaying) {
+                stopAutoPlay();
+            } else {
+                if (currentStepIndex >= animationSteps.length) init(); 
+                isAutoPlaying = true;
+                btnAuto.innerHTML = 'Hentikan (Pause)';
+                btnAuto.classList.replace('bg-green-500', 'bg-orange-500');
+                btnAuto.classList.replace('hover:bg-green-600', 'hover:bg-orange-600');
+                btnStep.disabled = true;
+                btnStep.classList.add('opacity-50');
+                
+                autoPlayInterval = setInterval(() => {
+                    playNextStep();
+                    if (currentStepIndex >= animationSteps.length) stopAutoPlay();
+                }, 1800); // 1.8 detik per langkah agar animasi turun-naiknya mulus
+            }
+        }
+
+        function stopAutoPlay() {
+            isAutoPlaying = false;
+            clearInterval(autoPlayInterval);
+            btnAuto.innerHTML = 'Putar Otomatis';
+            btnAuto.classList.replace('bg-orange-500', 'bg-green-500');
+            btnAuto.classList.replace('hover:bg-orange-600', 'hover:bg-green-600');
+            if (currentStepIndex < animationSteps.length) {
+                btnStep.disabled = false;
+                btnStep.classList.remove('opacity-50');
+            }
+        }
+
+        btnStep.addEventListener('click', () => {
+            stopAutoPlay();
+            playNextStep();
+        });
+        btnAuto.addEventListener('click', toggleAutoPlay);
+        btnReset.addEventListener('click', init);
+
+        init();
+    </script>
+</body>
+</html>
